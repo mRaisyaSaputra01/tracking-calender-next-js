@@ -1,6 +1,6 @@
 generator client {
   provider = "prisma-client"
-  output   = "../generated/prisma"
+  output   = "../src/generated"
 }
 
 datasource db {
@@ -8,31 +8,33 @@ datasource db {
 }
 
 model users {
-  id                      Int         @id @default(autoincrement())
-  email                   String      @unique
-  tracking_started_at     DateTime    @default(now()) @db.DateTime(0)
-  tasks                   tasks[]
-  daily_results           daily_results[]
+  id                  Int             @id @default(autoincrement())
+  email               String          @unique
+  tracking_started_at DateTime        @default(now()) @db.DateTime(0)
+  last_processed_date DateTime? @db.Date
+  daily_results       daily_results[]
+  tasks               tasks[]
 }
 
 model tasks {
-  id          Int         @id @default(autoincrement())
-  user_id     Int
-  tasks       String
-  date        DateTime    @db.Date
-  completed   Boolean
-  locked      Boolean
+  id        Int      @id @default(autoincrement())
+  user_id   Int
+  tasks     String
+  date      DateTime @db.Date
+  completed Boolean
+  locked    Boolean
+  user      users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
-  user users @relation(fields: [user_id], references: [id], onDelete: Cascade)
   @@index([user_id, date])
+  @@index([user_id], map: "tasks_user_id_fkey")
 }
 
 model daily_results {
-  id          Int         @id @default(autoincrement())
-  user_id     Int         
-  date        DateTime    @db.Date
-  status      Boolean
+  id      Int      @id @default(autoincrement())
+  user_id Int
+  date    DateTime @db.Date
+  status  Boolean
+  user    users    @relation(fields: [user_id], references: [id], onDelete: Cascade)
 
-  user users @relation(fields: [user_id], references: [id], onDelete: Cascade)
   @@unique([user_id, date])
 }
